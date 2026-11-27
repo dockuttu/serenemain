@@ -452,7 +452,7 @@ SPECIALS_SCHEDULE = {
 }
 SPECIALS_FINE = {
     "December": "Holiday gift card bonuses are built into the card value (through Dec 24) and gift cards never expire. Party-ready pricing applies to HydraFacial and VI Peel treatments performed Dec 1&ndash;19. New Year prepay applies to series of 3 purchased Dec 26&ndash;31 and used within 12 months. Treatment is provided only if it&rsquo;s appropriate after your consultation. Can&rsquo;t be combined with another discount or membership pricing.",
-    "November": "Holiday gift card bonuses are built into the card value (Nov 1 &ndash; Dec 24; doubled Nov 27&ndash;30) and gift cards never expire. Black Friday prepaid offers are sold Nov 27&ndash;30 only and must be used within 12 months. Treatment is provided only if it&rsquo;s appropriate after your consultation; if you&rsquo;re not a candidate, choose a full refund or keep the full value toward any other service or product. Can&rsquo;t be combined with another discount or membership pricing.",
+    "November": "Holiday gift card bonuses are built into the card value (Nov 1 &ndash; Dec 24; doubled Nov 27&ndash;30) and gift cards never expire. Black Friday prepaid offers are sold Nov 27&ndash;30 only and must be used within 12 months. Treatment is provided only if it&rsquo;s appropriate after your consultation; if you&rsquo;re not a candidate, choose a full refund or keep the full value toward any other service or product. Can&rsquo;t be combined with another discount or membership pricing. Black Friday, holiday bonus and Deal of the Day gift cards can&rsquo;t be used toward the 50%-off laser special at our Barboursville office.",
 }
 def _current_month():
     today = _dt.date.today()
@@ -511,6 +511,7 @@ def holiday_block():
         <li><strong>3 syringes of Juv&eacute;derm filler for $1,200</strong><span>Either office; regularly $1,400 Hudson, $1,300 Barboursville &middot; buy online or at the front desk</span></li>
         <li><strong>20% off any series of 3</strong><span>Prepay Nov 27&ndash;30</span></li></ul>
       <p class="deal-note">Prepaid offers: use within 12 months &middot; can&rsquo;t be combined with another discount</p>
+      <p class="deal-note">Black Friday gift cards can&rsquo;t be used toward the 50%-off laser special at our Barboursville office.</p>
       <p style="margin-top:14px"><a class="btn" href="{GIFT_CARDS_URL}" target="_blank" rel="noopener">Shop Black Friday</a> <a class="btn btn-outline" href="/deal-of-the-day/">Deal of the Day</a></p></div>
   </div>
   <script>(function(){{try{{var n=new Date();["holiday","black-friday"].forEach(function(id){{var s=document.getElementById(id);if(!s)return;var f=s.dataset.from,u=s.dataset.until;
