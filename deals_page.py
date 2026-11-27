@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """deals_page.py — /deal-of-the-day/ (one deal per office per day, sold as a Mangomint gift-card promotion).
 
-Data: deals_data/deals_*.json  [{date, office, treatment, covers, regular, price, off, title?, slot?}]
+Data: deals_data/deals_*.json  [{date, office, treatment, covers, regular, price, off, title?, slot?, sold?}]
+      sold: true marks that deal sold out on the page (use when the staff sold-out switch isn't handy).
       slot: set on a second deal for the same office and day (e.g. "hudson-2"). It keeps that card off the
       office's sold-out switch, so selling one deal never marks the other sold. Staff end it in Mangomint.
       deals_data/glow_*.json   {date: {joke, myth:{q,a,why}}}
@@ -94,7 +95,7 @@ def deal_of_day():
   function esc(s){var e=document.createElement('span');e.textContent=s;return e.innerHTML}
   if (todays.length){
     todays.sort(function(a,b){return a.office!==b.office?(a.office<b.office?1:-1):((a.slot?1:0)-(b.slot?1:0))});
-    cards.innerHTML = todays.map(function(d){ return '<div class="card dotd" data-office="'+(d.slot||d.office)+'">'+
+    cards.innerHTML = todays.map(function(d){ return '<div class="card dotd'+(d.sold?' sold':'')+'" data-office="'+(d.slot||d.office)+'">'+
       '<span class="eyebrow">'+NAMES[d.office]+'</span><h3>'+esc(d.title||d.treatment)+'</h3><p class="covers">'+esc(d.covers)+'</p>'+
       '<div class="price"><s>'+money(d.regular)+'</s><b>'+money(d.price)+'</b><span class="pill">'+d.off+'% off</span></div>'+
       '<p class="left">Only 1 available today</p>'+
@@ -109,7 +110,7 @@ def deal_of_day():
     var h=Math.floor(left/3600), m=Math.floor(left%3600/60), s=left%60; document.getElementById('dotd-clock').textContent=h+':'+(m<10?'0':'')+m+':'+(s<10?'0':'')+s; }
   tick(); setInterval(tick,1000);
   function poll(){ if(!todays.length) return; fetch('/api/deals/status',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(s){
-      if(!s||s.date!==today) return; document.querySelectorAll('.dotd[data-office]').forEach(function(c){ c.classList.toggle('sold', !!(s[c.dataset.office]&&s[c.dataset.office].sold)); }); }).catch(function(){}); }
+      if(!s||s.date!==today) return; document.querySelectorAll('.dotd[data-office]').forEach(function(c){ if(!c.classList.contains('sold')) c.classList.toggle('sold', !!(s[c.dataset.office]&&s[c.dataset.office].sold)); }); }).catch(function(){}); }
   poll(); setInterval(poll,30000);
   var g = D.glow[today] || D.glow[first] || null;
   if (g){ document.getElementById('glow-joke').textContent=g.joke; document.getElementById('glow-q').textContent=g.myth.q; document.getElementById('glow-a').textContent=g.myth.a; document.getElementById('glow-why').textContent=g.myth.why; }

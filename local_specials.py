@@ -85,7 +85,16 @@ def _deals(days_back=2, days_ahead=75):
     lo = (_d.date.today() - _d.timedelta(days=days_back)).isoformat()
     hi = (_d.date.today() + _d.timedelta(days=days_ahead)).isoformat()
     keep = ("date", "office", "treatment", "title", "covers", "regular", "price")
-    return [{k: x.get(k) for k in keep} for x in out if x.get("office") in OFFICE_NAME and not x.get("slot") and lo <= x.get("date", "") <= hi]
+    # one deal per office per day: the main deal, or the second (slot) deal once the main one is marked sold
+    live = [x for x in out if x.get("office") in OFFICE_NAME and not x.get("sold") and lo <= x.get("date", "") <= hi]
+    mains = {(x["date"], x["office"]) for x in live if not x.get("slot")}
+    pick, seen = [], set()
+    for x in live:
+        k = (x["date"], x["office"])
+        if k in seen or (x.get("slot") and k in mains):
+            continue
+        seen.add(k); pick.append(x)
+    return [{k: x.get(k) for k in keep} for x in pick]
 
 
 def _resolved_offers(book):

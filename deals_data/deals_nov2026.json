@@ -527,7 +527,8 @@
   "covers": "One signature HydraFacial",
   "regular": 149,
   "price": 129,
-  "off": 13
+  "off": 13,
+  "sold": true
  },
  {
   "date": "2026-11-27",
