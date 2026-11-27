@@ -530,6 +530,26 @@
   "off": 13
  },
  {
+  "date": "2026-11-27",
+  "office": "hudson",
+  "slot": "hudson-2",
+  "treatment": "Black Friday — Morpheus8 RF",
+  "covers": "One Morpheus8 face treatment",
+  "regular": 800,
+  "price": 689,
+  "off": 13
+ },
+ {
+  "date": "2026-11-27",
+  "office": "barboursville",
+  "slot": "barboursville-2",
+  "treatment": "Black Friday — Morpheus8 RF",
+  "covers": "One Morpheus8 face treatment",
+  "regular": 800,
+  "price": 689,
+  "off": 13
+ },
+ {
   "date": "2026-11-28",
   "office": "hudson",
   "treatment": "Under-Eye Filler",

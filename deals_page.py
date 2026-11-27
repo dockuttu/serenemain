@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 """deals_page.py — /deal-of-the-day/ (one deal per office per day, sold as a Mangomint gift-card promotion).
 
-Data: deals_data/deals_*.json  [{date, office, treatment, covers, regular, price, off}]
+Data: deals_data/deals_*.json  [{date, office, treatment, covers, regular, price, off, title?, slot?}]
+      slot: set on a second deal for the same office and day (e.g. "hudson-2"). It keeps that card off the
+      office's sold-out switch, so selling one deal never marks the other sold. Staff end it in Mangomint.
       deals_data/glow_*.json   {date: {joke, myth:{q,a,why}}}
 Live sold-out state: GET /api/deals/status (deals_api/app.py). If that endpoint is unreachable the page simply shows
 the deal as available; staff can still end the promotion in Mangomint.
@@ -91,8 +93,8 @@ def deal_of_day():
   function money(n){return '$'+n.toLocaleString('en-US')}
   function esc(s){var e=document.createElement('span');e.textContent=s;return e.innerHTML}
   if (todays.length){
-    todays.sort(function(a,b){return a.office<b.office?1:-1});
-    cards.innerHTML = todays.map(function(d){ return '<div class="card dotd" data-office="'+d.office+'">'+
+    todays.sort(function(a,b){return a.office!==b.office?(a.office<b.office?1:-1):((a.slot?1:0)-(b.slot?1:0))});
+    cards.innerHTML = todays.map(function(d){ return '<div class="card dotd" data-office="'+(d.slot||d.office)+'">'+
       '<span class="eyebrow">'+NAMES[d.office]+'</span><h3>'+esc(d.title||d.treatment)+'</h3><p class="covers">'+esc(d.covers)+'</p>'+
       '<div class="price"><s>'+money(d.regular)+'</s><b>'+money(d.price)+'</b><span class="pill">'+d.off+'% off</span></div>'+
       '<p class="left">Only 1 available today</p>'+

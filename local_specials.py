@@ -85,7 +85,7 @@ def _deals(days_back=2, days_ahead=75):
     lo = (_d.date.today() - _d.timedelta(days=days_back)).isoformat()
     hi = (_d.date.today() + _d.timedelta(days=days_ahead)).isoformat()
     keep = ("date", "office", "treatment", "title", "covers", "regular", "price")
-    return [{k: x.get(k) for k in keep} for x in out if x.get("office") in OFFICE_NAME and lo <= x.get("date", "") <= hi]
+    return [{k: x.get(k) for k in keep} for x in out if x.get("office") in OFFICE_NAME and not x.get("slot") and lo <= x.get("date", "") <= hi]
 
 
 def _resolved_offers(book):
