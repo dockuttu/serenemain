@@ -12,6 +12,28 @@
    Nothing real is ever silently dropped. */
 (function () {
   var T0 = Date.now();
+
+  /* Ad source (Nov 29 2026). Remember where the visitor came from (Meta ad, Google ad, email campaign) for
+     30 days and add it to the lead's Description, so each Zoho lead shows whether an ad produced it.
+     The newest ad click wins. LEADCF1 (Zoho's Lead Source rule) is left untouched. */
+  var SRC_KEY = "sereneAdSrc", adSrc = "";
+  function adSrcFromUrl() {
+    try {
+      var q = new URLSearchParams(location.search), s = (q.get("utm_source") || "").toLowerCase(),
+          c = q.get("utm_campaign") || "", tail = c ? " (" + c + ")" : "";
+      if (q.get("fbclid") || /^(facebook|fb|instagram|ig|meta)$/.test(s)) return "Meta ad" + tail;
+      if (q.get("gclid") || q.get("gbraid") || q.get("wbraid")) return "Google ad" + tail;
+      if (s) return s + tail;
+    } catch (x) {}
+    return "";
+  }
+  try {
+    var fresh = adSrcFromUrl(), now = Date.now(), saved = null;
+    try { saved = JSON.parse(localStorage.getItem(SRC_KEY) || "null"); } catch (x) {}
+    if (saved && now - saved.t > 30 * 864e5) saved = null;
+    if (fresh) { saved = { s: fresh, t: now }; try { localStorage.setItem(SRC_KEY, JSON.stringify(saved)); } catch (x) {} }
+    if (saved) adSrc = saved.s + " on " + new Date(saved.t).toLocaleDateString("en-US");
+  } catch (x) {}
   var PITCH = /(seo\b|search engine|online (visibility|presence|performance)|rank(ing)? (higher|on google)|website (audit|design|redesign)|improv\w* (the |your )?(site|website)|backlink|guest post|web ?developer|digital marketing|lead generation|bookkeeping|virtual assistant|merchant (services|cash)|business (loan|funding)|crypto|casino|free spins|wagering|jackpot|interested in (purchasing|buying)|serious buyer|used (aesthetic |medical )?equipment|\baudit\b|search rankings?|local (search|seo)|noticed (a few|a couple|some) (things|issues|opportunities|areas))/i;
   /* Copy the site itself renders on success — if it comes back as form input, a scraper echoed it. */
   var ECHO = /(thank you (very much )?for your (inquiry|interest|message)|we('| a)?ll be in touch|we have received|your (message|request) has been (sent|received)|thanks for reaching out)/i;
@@ -95,6 +117,7 @@
       setHidden(f, "Lead Status", "Junk Lead");
       if (desc) desc.value = "[Auto-flagged: " + why + "] " + desc.value;
     }
+    if (adSrc && desc && desc.value.indexOf(" | Came from: ") < 0) desc.value += " | Came from: " + adSrc;
   }, true);
 })();
 
