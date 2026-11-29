@@ -54,10 +54,39 @@ def rate_limited(ip):
         return len(lst) > RATE_MAX
 
 
+# Vendor/spam pitches that keep arriving through the contact form (Nov 29 2026: Robin asked to block them so they
+# never reach Zoho or his inbox). Matched against the message + name fields, server-side, so bots that skip the
+# site's JavaScript are caught too. Real client questions don't use this language.
+PITCH = re.compile(
+    r"(de-?identified|licens\w*[^.]{0,60}\bdata\b|\bdata\b[^.]{0,40}licens|ai research teams?|data partners|"
+    r"seo\b|search (engine|results)|search rankings?|ranking issues|rank(ing)? (higher|on google)|backlink|guest post|"
+    r"website (audit|design|redesign)|built a (new )?website for your|web ?developer|digital marketing agency|"
+    r"lead generation|steady pipeline of|med spa partner|inquiries per month|ai receptionist|answering service|"
+    r"catalogue of travel|merchant (services|cash)|business (loan|funding)|crypto|casino|free spins|"
+    r"virtual assistant|bookkeeping services|used (aesthetic |medical )?equipment|serious buyer|"
+    r"reply (with )?\"?(yes|demo|stop)\"?)", re.I)
+CYRILLIC = re.compile(r"[Ѐ-ӿ]")
+LINK = re.compile(r"https?://|www\.|\.(online|ru|xyz|top)\b", re.I)
+
+
+def content_reason(fields):
+    text = " ".join(fields.get(k, "") for k in ("First Name", "Last Name", "Description", "Company"))
+    if CYRILLIC.search(text):
+        return "non-English script"
+    if LINK.search(fields.get("Description", "")):
+        return "link in message"
+    if PITCH.search(text):
+        return "sales/vendor pitch"
+    return ""
+
+
 def screen(fields, origin, referer, ip):
     """Return '' to forward, or the reason to block."""
     if fields.get(HONEYPOT, "").strip():
         return "honeypot filled"
+    why = content_reason(fields)
+    if why:
+        return why
     src_host = host_of(origin) or host_of(referer)
     if src_host not in HOSTS:
         return "not sent from our website"
