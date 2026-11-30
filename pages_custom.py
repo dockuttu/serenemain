@@ -437,6 +437,11 @@ SPECIALS_SCHEDULE = {
         ], "All November &middot; one per office per day"),
     ],
     "December": [
+        ("Sciton Halo, BBL &amp; MOXI in Hudson: launch pricing extended", [
+            ("Halo hybrid laser, full face: $1,199", "/hudson/halo/", "Holiday pricing on the Halo hybrid fractional laser (regularly $1,399). Tone, texture, pores and sun damage in one treatment."),
+            ("Halo + BBL, same visit: $1,399", "/hudson/halo/", "Halo resurfacing plus BBL HEROic light therapy in one appointment (regularly $1,799)."),
+            ("BBL + MOXI, same visit: $750", "/hudson/sciton-moxi/", "BBL HEROic for redness and brown spots, MOXI for glow and texture (regularly $900). BBL HEROic buy 3, get 1 free."),
+        ], "Hudson, OH &middot; through Dec 31 &middot; can&rsquo;t be combined with another discount"),
         ("Holiday gift card bonus", [
             ("$225 gift card for $200", "/specials/#holiday", "Good for any treatment or product at Hudson or Barboursville. Gift cards never expire."),
             ("$575 gift card for $500", "/specials/#holiday", "Last-minute gift, done in a minute &mdash; buy online and it lands in their inbox."),
