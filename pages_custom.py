@@ -680,7 +680,7 @@ PROSE_PAGES = {
     "/post-care-instructions/": ("Post-care instructions", "Simple, treatment-by-treatment aftercare from our providers. Always follow the specific instructions you were given at your visit.", "After your visit"),
     "/return-policy/": ("Return &amp; exchange policy", "For retail skincare and product purchases.", "Legal &amp; policies"),
     "/terms-and-conditions/": ("Terms and conditions", "For use of serenemedspas.com and purchases made through the site.", "Legal &amp; policies"),
-    "/p-shot-and-o-shot-treatments/": ("P-Shot &amp; O-Shot treatments", "PRP-based intimate wellness treatments for men and women, performed by our physicians.", "Intimate wellness"),
+    "/prp-intimate-wellness-treatments/": ("PRP intimate wellness treatments", "PRP-based intimate wellness treatments for men and women, performed by our physicians.", "Intimate wellness"),
 }
 
 

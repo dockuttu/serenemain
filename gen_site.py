@@ -16,7 +16,7 @@ SITE = sys.argv[2] if len(sys.argv) > 2 else "bundle/site"
 # ---------------------------------------------------------------- categories
 CATS = [
     ("about", "About Serene", r"dr-robin|dr-shweta|founder|serene-med-spa-dr|our-team|welcome|grand-opening|meet-"),
-    ("intimate", "Intimate Wellness", r"p-shot|o-shot|vaginal|labial|sexual|alma-duo|empowerrf|erectile|intimate"),
+    ("intimate", "Intimate Wellness", r"p-shot|o-shot|prp-(?:womens|mens|intimate)-wellness|vaginal|labial|sexual|alma-duo|empowerrf|erectile|intimate"),
     ("hair", "Hair Restoration", r"hair-restoration|alma-ted|prp-hair|hair-loss|hair-growth"),
     ("wellness", "Wellness & Weight", r"\biv\b|iv-|vitamin|hormone|biote|weight|glp|semaglutide|tirzepatide|peptide|nad|longevity|testosterone|hydration|pro-nox|nitrous|telehealth"),
     ("laser", "Laser & Hair Removal", r"laser-hair|diolaze|tattoo|nail-fungus|vein|spider|laser-vein|hair-removal"),
@@ -60,9 +60,37 @@ REDIRECTS = {
 # and the phrase is replaced sitewide in titles, descriptions and article text at build time.
 SLUG_RENAMES = {
     "/empowerrf-vaginal-rejuvenation-treatment/": "/empowerrf-intimate-wellness-treatment/",
-    "/prp-vaginal-rejuvenation-o-shot/": "/o-shot-prp-womens-wellness/",
+    # Nov 30, 2026: trademark notice (BrandShield for Cellular Medicine Association, owner of O-Shot, P-Shot,
+    # Priapus Shot and Vampire Facial/Facelift). Robin asked to drop those names everywhere; pages renamed + 301.
+    "/prp-vaginal-rejuvenation-o-shot/": "/prp-womens-wellness-injection/",
+    "/p-shot-and-o-shot-treatments/": "/prp-intimate-wellness-treatments/",
+    "/p-shot-benefits-men/": "/prp-mens-wellness-benefits/",
 }
 REDIRECTS.update(SLUG_RENAMES)
+REDIRECTS["/o-shot-prp-womens-wellness/"] = "/prp-womens-wellness-injection/"   # the Oct 10 name of the page
+TM_URLS = {"/o-shot-prp-womens-wellness/": "/prp-womens-wellness-injection/"}
+# Trademarked names -> generic wording (order matters: combined phrases first).
+TM_TERMS = [
+    (r"P-?Shot(?:®|&reg;)?\s*(?:&amp;|&|and)\s*O-?Shot(?:®|&reg;)?", "PRP Intimate Wellness"),
+    (r"O-?Shot(?:®|&reg;)?\s*(?:&amp;|&|and)\s*P-?Shot(?:®|&reg;)?", "PRP Intimate Wellness"),
+    (r"\bO[- ]?Shot(?:®|&reg;)?", "Women’s PRP Injection"),
+    (r"\b(?:P[- ]?Shot|Priapus Shot)(?:®|&reg;)?", "Men’s PRP Injection"),
+    (r"\bVampire Facelift(?:®|&reg;)?", "PRP Facelift"),
+    (r"\bVampire Facial(?:®|&reg;)?", "PRP Microneedling Facial"),
+    (r"\bVampire Breast Lift(?:®|&reg;)?", "PRP Breast Treatment"),
+]
+def _scrub_tm(v):
+    for pat, rep in TM_TERMS:
+        def r(m, rep=rep):
+            w = m.group(0)
+            if w.isupper(): return rep.upper()
+            return rep
+        # never touch file names / URL paths (e.g. /uploads/P-Shot-Serene-Med-Spa.jpg)
+        v = re.sub(r"(?i)(?<![/\w-])" + pat + r"(?![\w-]*\.(?:jpe?g|png|webp|gif|svg|pdf))(?![\w-]*/)", r, v)
+    v = re.sub(r"((?:Injection|Wellness|INJECTION|WELLNESS)) PRP\b", r"\1", v)   # "Women's PRP Injection PRP" -> no repeat
+    v = re.sub(r"(Women|Men)(’s PRP Injection) for \1\b", r"\1\2", v)          # "...Injection for Women" -> no repeat
+    for old, new in TM_URLS.items(): v = v.replace(old, new)
+    return v
 def _scrub_phrase(v):
     def rep(m):
         w = m.group(0)
@@ -72,7 +100,7 @@ def _scrub_phrase(v):
         return "intimate wellness"
     v = re.sub(r"(?i)vaginal\s+rejuvenation", rep, v)
     for old, new in SLUG_RENAMES.items(): v = v.replace(old, new)
-    return v
+    return _scrub_tm(v)
 SKIP_DIRS = {"wp-content", "wp-includes", "wp-json", "wp-admin", "cart", "checkout", "my-account", "login", "logout", "password-reset", "shop", "product", "feed", "_test"}
 
 def write(path, content):
@@ -106,7 +134,7 @@ def inventory():
         if rec["og_image"] and not os.path.exists(os.path.join(MIRROR, rec["og_image"].split("?")[0].lstrip("/"))): rec["og_image"] = ""
         if "password protected" in rec["container"].lower() or "password-protected" in rec["raw"].lower(): continue
         if rec["is_post"]: posts.append(rec)
-        else: pages[slug] = rec
+        else: pages[rec["slug"] if slug in SLUG_RENAMES else slug] = rec   # renamed pages live at the new URL
     posts.sort(key=lambda r: r["published"] or "", reverse=True)
     # duplicates (same title) -> canonical to the primary (earliest published, shortest slug)
     groups = {}
