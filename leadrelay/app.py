@@ -13,6 +13,8 @@ POST /api/lead   (application/x-www-form-urlencoded, same field names Zoho expec
 GET  /api/lead/health -> {"ok": true, "forwarded": n, "blocked": n}
 
 Never logs names, emails, phones or messages — only counts and the reason a submission was blocked.
+Dec 3 2026: blocked submissions are also kept (newest 500) in /data/blocked.jsonl on the server, so a real lead
+that was wrongly blocked can still be found. That file is on our own VPS only; nothing is printed to the logs.
 """
 import json, os, re, time, threading, urllib.parse, urllib.request, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -64,19 +66,68 @@ PITCH = re.compile(
     r"lead generation|steady pipeline of|med spa partner|inquiries per month|ai receptionist|answering service|"
     r"catalogue of travel|merchant (services|cash)|business (loan|funding)|crypto|casino|free spins|"
     r"virtual assistant|bookkeeping services|used (aesthetic |medical )?equipment|serious buyer|"
-    r"reply (with )?\"?(yes|demo|stop)\"?)", re.I)
+    r"reply (with )?\"?(yes|demo|stop)\"?|"
+    # Dec 3 2026 additions (funding/partnership pitches and "your site isn't ranking" pitches)
+    r"synergy|private group|backing of businesses|business (backing|financing offer)|investors? (group|network)|"
+    r"(appearing|show(ing)? up|rank\w*) (as )?(high|higher|well)? ?(on|in) google|\baudit\b|google (maps|business profile) (ranking|optimization))", re.I)
 CYRILLIC = re.compile(r"[Ѐ-ӿ]")
 LINK = re.compile(r"https?://|www\.|\.(online|ru|xyz|top)\b", re.I)
 
 
+# Dec 3 2026: comment-spam bots paste random sentences into the contact form ("one of my hobbies is cooking.
+# and when i'm cooking this works great."). A real message to a med spa almost always mentions a treatment,
+# a visit, a price or a way to reach them, or asks a question. A message of 6+ words with NONE of that is blocked.
+# Short messages (under 6 words) and anything with a question mark are left alone.
+SPA_WORDS = re.compile(
+    r"(botox|dysport|xeomin|daxxify|wrinkle|relaxer|neurotox|filler|lip|juvederm|radiesse|sculptra|kybella|thread|pdo|"
+    r"laser|bbl|moxi|halo|ipl|photofacial|morpheus|microneedl|\brf\b|tighten|skin|face|facial|acne|scar|pigment|spot|"
+    r"vein|hair|tattoo|peel|hydrafacial|derma|prp|prf|ez ?gel|exosome|plasma|under ?eye|eye|wrinkle|line|aging|"
+    r"weight|semaglutide|tirzepatide|glp|ozempic|wegovy|mounjaro|zepbound|lose|pounds|lbs|diet|inbody|"
+    r"hormone|testosterone|estrogen|pellet|biote|menopause|libido|\bed\b|vaginal|empower|\biv\b|drip|nad|b12|vitamin|"
+    r"ultherapy|coolsculpt|emsculpt|evolve|body|fat|cellulite|contour|sculpt|"
+    r"appoint|book|schedul|consult|visit|come in|available|availab|open|hours|weekend|saturday|sunday|today|tomorrow|"
+    r"price|pricing|cost|how much|\$|special|discount|offer|deal|promo|package|membership|gift card|financ|"
+    r"call|text|email|phone|contact|reach|question|interested|\binfo\b|information|help|need|want|looking|"
+    r"treat|procedure|service|doctor|dr\.?|nurse|provider|injector|med ?spa|spa|clinic|office|location|"
+    r"came|come in|been (there|in|to)|loved|recommend|refer|friend|sister|mom\b|mother|daughter|husband|wife|results|before and after|"
+    r"hudson|barboursville|huntington|ohio|west virginia|\bwv\b|\boh\b)", re.I)
+
+
+def unrelated_message(desc):
+    msg = re.sub(r"\[Auto-flagged:[^\]]*\]", " ", desc or "")
+    msg = msg.split(" | Came from:")[0]
+    words = re.findall(r"[A-Za-z']+", msg)
+    if len(words) < 6 or "?" in msg:
+        return False
+    return not SPA_WORDS.search(msg)
+
+
+def phone_reason(phone):
+    d = re.sub(r"\D", "", phone or "")
+    if len(d) == 10 or (len(d) == 11 and d[0] == "1"):
+        return ""
+    if len(d) < 10:
+        return "no valid phone"
+    return "non-US phone number"
+
+
 def content_reason(fields):
     text = " ".join(fields.get(k, "") for k in ("First Name", "Last Name", "Description", "Company"))
+    desc = fields.get("Description", "")
     if CYRILLIC.search(text):
         return "non-English script"
-    if LINK.search(fields.get("Description", "")):
+    if LINK.search(desc):
         return "link in message"
     if PITCH.search(text):
         return "sales/vendor pitch"
+    # The website's own spam check (form-guard.js) tags suspicious content/field shapes. Until Dec 3 those still
+    # went to Zoho marked Junk; now they stop here. "Submitted too fast" alone is still let through, because
+    # phone autofill on the popup can be that quick for a real person.
+    m = re.search(r"\[Auto-flagged: ([^\]]+)\]", desc)
+    if m and "too fast" not in m.group(1):
+        return "flagged by website check: " + m.group(1)
+    if unrelated_message(desc):
+        return "message unrelated to our services"
     return ""
 
 
@@ -98,11 +149,32 @@ def screen(fields, origin, referer, ip):
     email = fields.get("Email", "").strip()
     if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]{2,}$", email):
         return "no valid email"
-    if len(re.sub(r"\D", "", fields.get("Phone", ""))) < 10:
-        return "no valid phone"
+    why = phone_reason(fields.get("Phone", ""))
+    if why:
+        return why
     if rate_limited(ip):
         return "too many submissions from one address"
     return ""
+
+
+QUAR = os.environ.get("QUARANTINE", "/data/blocked.jsonl")
+
+
+def quarantine(fields, reason):
+    """Keep the newest 500 blocked submissions on the server (never in the logs) so a wrongly blocked real lead
+    can be recovered. Honeypot/bot-pattern hits are not kept — they are pure noise."""
+    try:
+        keep = {k: fields.get(k, "") for k in ("First Name", "Last Name", "Email", "Phone", "Description", "City", "returnURL")}
+        line = json.dumps({"at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+                           "reason": reason, **keep})
+        with LOCK:
+            old = []
+            if os.path.exists(QUAR):
+                old = open(QUAR, encoding="utf-8").read().splitlines()[-499:]
+            with open(QUAR, "w", encoding="utf-8") as f:
+                f.write("\n".join(old + [line]) + "\n")
+    except Exception as e:
+        log("quarantine write failed: " + type(e).__name__)
 
 
 def forward(fields):
@@ -177,6 +249,8 @@ class H(BaseHTTPRequestHandler):
             with LOCK:
                 STATS["blocked"] += 1
             log("blocked: " + reason)
+            if reason not in ("honeypot filled", "email-signup bot pattern", "not sent from our website"):
+                quarantine(fields, reason)
         else:
             status = forward(fields)
             ok = 200 <= status < 400

@@ -30,6 +30,7 @@ services:
     command: ["python", "-u", "/app/app.py"]
     volumes:
       - ./leadrelay:/app:ro
+      - ./leadrelay-data:/data   # Dec 3 2026: newest 500 blocked submissions (blocked.jsonl), to recover a wrongly blocked real lead
     environment:
       - PORT=8080
     networks:
