@@ -19,7 +19,7 @@ SEAL = ('<a href="https://www.legitscript.com/websites/?checker_keywords=serenem
         'rel="noopener" title="Verify LegitScript Approval for www.serenemedspas.com" '
         'style="flex:0 0 auto;line-height:0">'
         '<img src="https://static.legitscript.com/seals/49350623.png" '
-        'alt="Verify Approval for www.serenemedspas.com" width="73" height="79" loading="lazy" style="display:block;width:73px;height:79px" /></a>')
+        'alt="Verify Approval for www.serenemedspas.com" width="73" height="79" loading="lazy" style="display:block;width:73px;height:79px;filter:none !important;opacity:1 !important" /></a>')
 
 BLOCK = (
     '<div %s style="max-width:1100px;margin:14px auto 0;padding:0 20px;display:flex;'
