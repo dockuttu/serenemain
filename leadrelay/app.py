@@ -79,18 +79,39 @@ LINK = re.compile(r"https?://|www\.|\.(online|ru|xyz|top)\b", re.I)
 # a visit, a price or a way to reach them, or asks a question. A message of 6+ words with NONE of that is blocked.
 # Short messages (under 6 words) and anything with a question mark are left alone.
 SPA_WORDS = re.compile(
-    r"(botox|dysport|xeomin|daxxify|wrinkle|relaxer|neurotox|filler|lip|juvederm|radiesse|sculptra|kybella|thread|pdo|"
-    r"laser|bbl|moxi|halo|ipl|photofacial|morpheus|microneedl|\brf\b|tighten|skin|face|facial|acne|scar|pigment|spot|"
+    r"\b(botox|dysport|xeomin|daxxify|wrinkle|relaxer|neurotox|filler|lip|juvederm|radiesse|sculptra|kybella|thread|pdo|"
+    r"laser|bbl|moxi|halo|ipl|photofacial|morpheus|microneedl|\brf\b|tighten|skin|face|facial|acne|scar|pigment|spots?\b|"
     r"vein|hair|tattoo|peel|hydrafacial|derma|prp|prf|ez ?gel|exosome|plasma|under ?eye|eye|wrinkle|line|aging|"
     r"weight|semaglutide|tirzepatide|glp|ozempic|wegovy|mounjaro|zepbound|lose|pounds|lbs|diet|inbody|"
     r"hormone|testosterone|estrogen|pellet|biote|menopause|libido|\bed\b|vaginal|empower|\biv\b|drip|nad|b12|vitamin|"
-    r"ultherapy|coolsculpt|emsculpt|evolve|body|fat|cellulite|contour|sculpt|"
+    r"ultherapy|coolsculpt|emsculpt|evolve|body|fat\b|cellulite|contour|sculpt|"
     r"appoint|book|schedul|consult|visit|come in|available|availab|open|hours|weekend|saturday|sunday|today|tomorrow|"
     r"price|pricing|cost|how much|\$|special|discount|offer|deal|promo|package|membership|gift card|financ|"
     r"call|text|email|phone|contact|reach|question|interested|\binfo\b|information|help|need|want|looking|"
     r"treat|procedure|service|doctor|dr\.?|nurse|provider|injector|med ?spa|spa|clinic|office|location|"
     r"came|come in|been (there|in|to)|loved|recommend|refer|friend|sister|mom\b|mother|daughter|husband|wife|results|before and after|"
     r"hudson|barboursville|huntington|ohio|west virginia|\bwv\b|\boh\b)", re.I)
+
+
+# Dec 4 2026: a form-spam bot (fake names like "Kuphal", "Predovic", real people's emails) posts the same
+# filler sentences over and over: "talk about surprise!!", "this product is flirty.", "The box this comes in is
+# 3 yard by 6 light-year and weights 11 megaton!!", "My co-worker Fate has one of these...", "heard about this on
+# X radio...". Some slipped past the check above because a word happened to contain a spa word ("Fate" -> fat,
+# "spotless" -> spot, "weights" -> weight). These exact sentence shapes are blocked outright.
+BOT_FILLER = re.compile(
+    r"(^\s*talk about [a-z'-]+\W*$|^\s*this product is [a-z' -]{1,25}\W*$|the box this comes in is|"
+    r"\bhas one of these\b|heard about this on .{1,40}\bradio\b|it only works when i'?m\b|improves my [a-z]+ by a lot|"
+    r"i saw one of these in|loves to play with it|one of my hobbies is|this works (great|well)\b|"
+    r"\bworks (quite|extremely|outstandingly|very|really|super) well\b|talk about [a-z'-]+!{2,})", re.I)
+
+
+def message_only(desc):
+    msg = re.sub(r"\[Auto-flagged:[^\]]*\]", " ", desc or "")
+    return msg.split(" | Came from:")[0].strip()
+
+
+def bot_filler(desc):
+    return bool(BOT_FILLER.search(message_only(desc)))
 
 
 def unrelated_message(desc):
@@ -126,6 +147,8 @@ def content_reason(fields):
     m = re.search(r"\[Auto-flagged: ([^\]]+)\]", desc)
     if m and "too fast" not in m.group(1):
         return "flagged by website check: " + m.group(1)
+    if bot_filler(desc):
+        return "bot filler text"
     if unrelated_message(desc):
         return "message unrelated to our services"
     return ""
