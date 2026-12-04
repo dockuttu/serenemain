@@ -69,7 +69,10 @@ PITCH = re.compile(
     r"reply (with )?\"?(yes|demo|stop)\"?|"
     # Dec 3 2026 additions (funding/partnership pitches and "your site isn't ranking" pitches)
     r"synergy|private group|backing of businesses|business (backing|financing offer)|investors? (group|network)|"
-    r"(appearing|show(ing)? up|rank\w*) (as )?(high|higher|well)? ?(on|in) google|\baudit\b|google (maps|business profile) (ranking|optimization))", re.I)
+    r"(appearing|show(ing)? up|rank\w*) (as )?(high|higher|well)? ?(on|in) google|\baudit\b|google (maps|business profile) (ranking|optimization)|"
+    # Dec 4 2026: peptide wholesaler and "I reviewed your website" pitches
+    r"wholesale|compounding facility|more traffic|generate (more )?(traffic|leads|conversions)|"
+    r"reviewed your (web)?site|share my findings|present your brand)", re.I)
 CYRILLIC = re.compile(r"[Ѐ-ӿ]")
 LINK = re.compile(r"https?://|www\.|\.(online|ru|xyz|top)\b", re.I)
 
