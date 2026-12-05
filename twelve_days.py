@@ -14,15 +14,15 @@ USE_BY = "March 31, 2027"
 DAYS = [
     ("2026-12-13", "Sun Dec 13", "$250 gift card for $200", "Double the holiday bonus, one day only", GIFT),
     ("2026-12-14", "Mon Dec 14", "Wrinkle relaxer $9 a unit", "Regularly $11 a unit", "/specials/#twelve-days"),
-    ("2026-12-15", "Tue Dec 15", "Lip filler, full syringe $425", "Regularly $500", "/specials/#twelve-days"),
-    ("2026-12-16", "Wed Dec 16", "HydraFacial $119", "Regularly $149", "/specials/#twelve-days"),
+    ("2026-12-15", "Tue Dec 15", "Lip filler, full syringe $425", "Regularly $500", GIFT),
+    ("2026-12-16", "Wed Dec 16", "HydraFacial $119", "Regularly $149", GIFT),
     ("2026-12-17", "Thu Dec 17", "20% off all Obagi skincare", "In-office purchases", "/specials/#twelve-days"),
     ("2026-12-18", "Fri Dec 18", "30% off laser hair removal packages", "Any area, any package", "/specials/#twelve-days"),
-    ("2026-12-19", "Sat Dec 19", "Microneedling with PRP $249", "Regularly $299", "/specials/#twelve-days"),
+    ("2026-12-19", "Sat Dec 19", "Microneedling with PRP $249", "Regularly $299", GIFT),
     ("2026-12-20", "Sun Dec 20", "Tattoo removal: 6 sessions for the price of 4", "Same tattoo, any size", "/specials/#twelve-days"),
-    ("2026-12-21", "Mon Dec 21", "2 vials of Sculptra $1,250", "Regularly $1,400", "/specials/#twelve-days"),
-    ("2026-12-22", "Tue Dec 22", "EvolveX series of 6 $599", "Regularly $799", "/specials/#twelve-days"),
-    ("2026-12-23", "Wed Dec 23", "IV vitamin drip $79", "Regularly $99", "/specials/#twelve-days"),
+    ("2026-12-21", "Mon Dec 21", "2 vials of Sculptra $1,250", "Regularly $1,400", GIFT),
+    ("2026-12-22", "Tue Dec 22", "EvolveX series of 6 $599", "Regularly $799", GIFT),
+    ("2026-12-23", "Wed Dec 23", "IV vitamin drip $79", "Regularly $99", GIFT),
     ("2026-12-24", "Thu Dec 24", "Free lip flip with any wrinkle relaxer treatment", "A $80 value", "/specials/#twelve-days"),
 ]
 
@@ -48,7 +48,8 @@ def offer():
 def block(book_hudson, book_barb):
     rows = "".join(
         f'<li data-d="{d}"><span class="td-day">{lbl}</span><strong>{deal}</strong><span class="td-sub">{sub}</span>'
-        f'<span class="td-flag">Today</span></li>' for d, lbl, deal, sub, _h in DAYS)
+        (f'<a class="td-buy" href="{h}" target="_blank" rel="noopener">Prepay online</a>' if h == GIFT else '') +
+        f'<span class="td-flag">Today</span></li>' for d, lbl, deal, sub, h in DAYS)
     return f'''
 <section class="tint-sand" id="twelve-days" data-from="{SHOW_FROM}" data-until="{END}" style="display:none"><div class="wrap">
   <style>
@@ -62,6 +63,7 @@ def block(book_hudson, book_barb):
   #twelve-days li.td-today{{border-left-color:#c0392b;box-shadow:0 6px 22px rgba(0,0,0,.08)}}
   #twelve-days li.td-today .td-flag{{display:block}}
   #twelve-days li.td-past{{opacity:.45}}
+  #twelve-days .td-buy{{grid-column:2;justify-self:start;margin-top:6px;font-weight:700;color:var(--teal-700);text-decoration:underline}}
   #twelve-days .fine{{max-width:860px;margin:22px auto 0;font-size:1rem;font-weight:500;color:#2f3d41}}
   #twelve-days .actions{{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:22px}}
   @media (max-width:560px){{#twelve-days li{{grid-template-columns:1fr}}#twelve-days .td-day{{grid-row:auto}}#twelve-days .td-flag{{position:static;display:none;justify-self:start;margin-top:6px}}#twelve-days li.td-today .td-flag{{display:inline-block}}}}
