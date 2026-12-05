@@ -22,6 +22,7 @@ OFFICE_NAMES = {"hudson": "Hudson, OH", "barboursville": "Barboursville, WV"}
 def _load():
     deals, glow = [], {}
     for f in sorted(glob.glob(os.path.join(HERE, "deals_data", "deals_*.json"))): deals += json.load(open(f, encoding="utf-8"))
+    deals = [d for d in deals if not d.get("paused")]  # paused for the 12 Days of Christmas (twelve_days.py)
     for f in sorted(glob.glob(os.path.join(HERE, "deals_data", "glow_*.json"))): glow.update(json.load(open(f, encoding="utf-8")))
     return deals, glow
 
@@ -101,6 +102,8 @@ def deal_of_day():
       '<p class="left">Only 1 available today</p>'+
       '<a class="btn buy" href="'+D.gift+'" target="_blank" rel="noopener">Buy now</a><div class="soldout">Sold out &mdash; new deal at midnight</div>'+
       '<p class="how">On the next screen, choose <strong>&ldquo;'+esc(d.promo)+'&rdquo;</strong>, then book your visit at the '+NAMES[d.office]+' office.</p></div>'; }).join('');
+  } else if (today >= '2026-12-13' && today <= '2026-12-24'){
+    cards.innerHTML = '<div class="card dotd" style="grid-column:1/-1;text-align:center"><span class="eyebrow">December 13&ndash;24</span><h3>Deal of the Day is taking a break for our 12 Days of Christmas</h3><p class="covers">A new deal every day at both offices, and anyone can get it. <a href="/specials/#twelve-days">See today&rsquo;s deal</a>.</p></div>';
   } else if (first && today < first){
     cards.innerHTML = '<div class="card dotd" style="grid-column:1/-1;text-align:center"><span class="eyebrow">Coming October 1</span><h3>Deal of the Day starts '+new Date(first+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric'})+'</h3><p class="covers">One treatment a day at each office, one available, at a price just for that day. The first deals go live at midnight.</p></div>';
   } else {

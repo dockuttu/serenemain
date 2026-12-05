@@ -74,6 +74,12 @@ OFFERS = [
      "buttons": [("See all specials", "/specials/")]},
 ]
 
+try:  # 12 Days of Christmas, Dec 13-24 2026 (twelve_days.py)
+    import twelve_days as _TD
+    OFFERS.insert(0, _TD.offer())
+except Exception:
+    pass
+
 
 def _deals(days_back=2, days_ahead=75):
     out = []
@@ -86,7 +92,7 @@ def _deals(days_back=2, days_ahead=75):
     hi = (_d.date.today() + _d.timedelta(days=days_ahead)).isoformat()
     keep = ("date", "office", "treatment", "title", "covers", "regular", "price")
     # one deal per office per day: the main deal, or the second (slot) deal once the main one is marked sold
-    live = [x for x in out if x.get("office") in OFFICE_NAME and not x.get("sold") and lo <= x.get("date", "") <= hi]
+    live = [x for x in out if x.get("office") in OFFICE_NAME and not x.get("sold") and not x.get("paused") and lo <= x.get("date", "") <= hi]
     mains = {(x["date"], x["office"]) for x in live if not x.get("slot")}
     pick, seen = [], set()
     for x in live:
@@ -131,6 +137,7 @@ CSS = ('#loc-specials .ls-grid{display:grid;gap:22px;grid-template-columns:repea
        '#loc-specials .ls-dgrid{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(280px,420px));justify-content:center}'
        '#loc-specials .ls-dcard{border-top-color:#d23c3c}'
        '@media (max-width:560px){#loc-specials .ls-dhead img{width:56px;height:35px}#loc-specials .ls-dhead{gap:8px}}'
+       '#loc-specials li.ls-today{font-weight:700;background:#fff4f2;border-radius:8px;padding:6px 8px 6px 26px;margin-left:-4px}#loc-specials li.ls-today::before{background:#c0392b;left:8px;top:.85em}'
        '#loc-specials .section-head{text-align:center;max-width:none;margin-left:auto;margin-right:auto}#loc-specials .section-head h2{margin-left:auto;margin-right:auto}#loc-specials .ls-more{text-align:center;margin-top:22px}')
 
 # Renders in the browser from the embedded JSON: picks today's date in Eastern time, the office (fixed on /hudson/ and
@@ -157,6 +164,7 @@ function render(){var o=office(),both=!o,N={hudson:'Hudson',barboursville:'Barbo
    +x.buttons.map(function(b,i){var href=b[1];if(both&&x.offices.length>1&&/booking\.mangomint|\/(hudson|barboursville)\//.test(href)){href=/booking\.mangomint/.test(href)?'/#book':'/specials/';}
      var ext=/^https?:/.test(href);return '<a class="btn'+(i?' btn-outline':'')+'" href="'+href+'"'+(ext?' target="_blank" rel="noopener"':'')+'>'+b[0]+'</a>';}).join('')+'</div></div>';});
  var g=S.querySelector('.ls-grid');g.innerHTML=h;g.style.display=h?'':'none';var D=S.querySelector('.ls-dotd');D.querySelector('.ls-dgrid').innerHTML=dh;D.style.display=dh?'':'none';S.style.display=(h||dh)?'':'none';
+ S.querySelectorAll('.card ul').forEach(function(ul){var L=[].slice.call(ul.querySelectorAll('[data-d]'));if(!L.length)return;var i=0;while(i<L.length&&L[i].getAttribute('data-d')<t)i++;if(i>=L.length)i=L.length-1;L.forEach(function(e,k){var li=e.closest('li');li.classList.toggle('ls-today',e.getAttribute('data-d')===t);li.style.display=(k>=i&&k<i+3)?'':'none';});});
  var hd=S.querySelector('[data-ls-month]');if(hd)hd.textContent=M[+t.slice(5,7)-1]+' specials'+(both?' at Serene':' in '+N[o]);
  var e=S.querySelector('[data-ls-eyebrow]');if(e)e.textContent=both?'This month at both offices':'This month at Serene '+N[o];
  if(dh)fetch('/api/deals/status',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(s){if(!s||s.date!==t)return;

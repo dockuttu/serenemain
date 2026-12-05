@@ -500,6 +500,9 @@ def studio3_block():
     return html, ld
 
 GIFT_CARDS_URL = "https://clients.mangomint.com/gift-cards/serenemedspa"
+import twelve_days as TD
+
+
 def holiday_block():
     """Gift card bonus (Nov 1 - Dec 24) + Black Friday weekend (Nov 27-30). Shown/hidden in the browser by date so no rebuild is needed."""
     return f'''
@@ -577,6 +580,7 @@ def specials(pages):
 .fine{{font-size:.9rem;color:var(--ink-soft);max-width:760px}}
 </style>
 {DP.specials_banner()}
+{TD.block(HUDSON["book"], BARB["book"])}
 {studio3_html}
 {holiday_block()}
 <section id="sp-cur" data-until="{SPECIALS_YEAR}-{_mnum:02d}-{_last:02d}"><div class="wrap">
