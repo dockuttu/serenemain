@@ -47,7 +47,7 @@ def offer():
 
 def block(book_hudson, book_barb):
     rows = "".join(
-        f'<li data-d="{d}"><span class="td-day">{lbl}</span><strong>{deal}</strong><span class="td-sub">{sub}</span>'
+        f'<li data-d="{d}"><span class="td-day">{lbl}</span><strong>{deal}</strong><span class="td-sub">{sub}</span>' +
         (f'<a class="td-buy" href="{h}" target="_blank" rel="noopener">Prepay online</a>' if h == GIFT else '') +
         f'<span class="td-flag">Today</span></li>' for d, lbl, deal, sub, h in DAYS)
     return f'''
