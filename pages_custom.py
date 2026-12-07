@@ -446,6 +446,10 @@ SPECIALS_SCHEDULE = {
             ("$225 gift card for $200", "/specials/#holiday", "Good for any treatment or product at Hudson or Barboursville. Gift cards never expire."),
             ("$575 gift card for $500", "/specials/#holiday", "Last-minute gift, done in a minute &mdash; buy online and it lands in their inbox."),
         ], "Through Dec 24 &middot; buy online or at either office"),
+        ("ASPIRE holiday offer: $100 for $75", [
+            ("Buy a $100 ASPIRE certificate for $75", "https://www.aspirerewards.com/", "Starts Tuesday, Dec 8 at 9:30 AM ET on aspirerewards.com, while supplies last (they usually sell out fast). Use it toward a qualifying Galderma wrinkle relaxer, filler or collagen-stimulator treatment at either office."),
+            ("Not an ASPIRE member yet?", "https://www.aspirerewards.com/", "Joining is free. Sign up before Dec 8 so you're ready the moment the offer opens."),
+        ], "Galderma ASPIRE &middot; starts Dec 8, while supplies last &middot; Hudson &amp; Barboursville"),
         ("Party-ready glow: 15% off", [
             ("HydraFacial", "/hydrafacial/", "Deep cleanse, extract and hydrate &mdash; glowing skin the same day, no downtime."),
             ("VI Peel", "/vi-peel-near-me-benefits-cost/", "Brighter, smoother skin for the new year; book it a week or two before your event."),
@@ -456,7 +460,7 @@ SPECIALS_SCHEDULE = {
     ],
 }
 SPECIALS_FINE = {
-    "December": "Holiday gift card bonuses are built into the card value (through Dec 24) and gift cards never expire. Party-ready pricing applies to HydraFacial and VI Peel treatments performed Dec 1&ndash;19. New Year prepay applies to series of 3 purchased Dec 26&ndash;31 and used within 12 months. Treatment is provided only if it&rsquo;s appropriate after your consultation. Can&rsquo;t be combined with another discount or membership pricing.",
+    "December": "ASPIRE certificates are sold by Galderma on aspirerewards.com starting Dec 8, 2026 while supplies last, for self-pay treatments with qualifying Galderma products only; Galderma&rsquo;s ASPIRE terms apply. Holiday gift card bonuses are built into the card value (through Dec 24) and gift cards never expire. Party-ready pricing applies to HydraFacial and VI Peel treatments performed Dec 1&ndash;19. New Year prepay applies to series of 3 purchased Dec 26&ndash;31 and used within 12 months. Treatment is provided only if it&rsquo;s appropriate after your consultation. Can&rsquo;t be combined with another discount or membership pricing.",
     "November": "Holiday gift card bonuses are built into the card value (Nov 1 &ndash; Dec 24; doubled Nov 27&ndash;30) and gift cards never expire. Black Friday prepaid offers are sold Nov 27&ndash;30 only and must be used within 12 months. Treatment is provided only if it&rsquo;s appropriate after your consultation; if you&rsquo;re not a candidate, choose a full refund or keep the full value toward any other service or product. Can&rsquo;t be combined with another discount or membership pricing. Black Friday, holiday bonus and Deal of the Day gift cards can&rsquo;t be used toward the 50%-off laser special at our Barboursville office.",
 }
 def _current_month():
