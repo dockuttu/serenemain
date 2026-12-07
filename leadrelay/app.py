@@ -29,6 +29,8 @@ HONEYPOT = "aG9uZXlwb3Q"
 RATE_MAX, RATE_WINDOW = int(CFG.get("rate_max", 4)), int(CFG.get("rate_window_sec", 600))
 MAX_BODY = 32 * 1024
 STATS = {"forwarded": 0, "blocked": 0, "zoho_errors": 0}
+REASONS = {}   # reason -> count since start (no personal data)
+STARTED = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
 LOCK = threading.Lock()
 HITS = {}   # ip -> [timestamps]
 
@@ -186,6 +188,26 @@ def screen(fields, origin, referer, ip):
 QUAR = os.environ.get("QUARANTINE", "/data/blocked.jsonl")
 
 
+
+def recent_blocked(n=15):
+    """Times and reasons of the newest quarantined submissions, for the health check. No names, emails,
+    phones or messages — only whether those fields were filled in, so we can tell a real person from a bot."""
+    out = []
+    try:
+        with LOCK:
+            lines = open(QUAR, encoding="utf-8").read().splitlines()[-n:] if os.path.exists(QUAR) else []
+        for ln in reversed(lines):
+            try:
+                d = json.loads(ln)
+            except Exception:
+                continue
+            out.append({"at": d.get("at", ""), "reason": d.get("reason", ""),
+                        "has": "".join(c for c, k in (("F", "First Name"), ("L", "Last Name"), ("E", "Email"),
+                                                      ("P", "Phone"), ("M", "Description")) if d.get(k))})
+    except Exception:
+        pass
+    return out
+
 def quarantine(fields, reason):
     """Keep the newest 500 blocked submissions on the server (never in the logs) so a wrongly blocked real lead
     can be recovered. Honeypot/bot-pattern hits are not kept — they are pure noise."""
@@ -252,7 +274,8 @@ class H(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path.rstrip("/") == "/api/lead/health":
-            return self._send(200, json.dumps({"ok": True, **STATS}).encode())
+            return self._send(200, json.dumps({"ok": True, **STATS, "since": STARTED, "block_reasons": REASONS,
+                                               "recent_quarantined": recent_blocked()}).encode())
         return self._send(404, b'{"error":"not found"}')
 
     def do_POST(self):
@@ -274,6 +297,7 @@ class H(BaseHTTPRequestHandler):
         if reason:
             with LOCK:
                 STATS["blocked"] += 1
+                REASONS[reason] = REASONS.get(reason, 0) + 1
             log("blocked: " + reason)
             if reason not in ("honeypot filled", "email-signup bot pattern", "not sent from our website"):
                 quarantine(fields, reason)
