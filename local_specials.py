@@ -67,7 +67,7 @@ OFFERS = [
      "items": ["<strong>$50 off your Xeomin treatment</strong>, for the first 30 clients this month at our two offices",
                "Xeomin is $10 a unit and smooths the frown lines between the brows; results usually show within days",
                "Call or text to claim one of the 30 spots"],
-     "note": "Treatments December 10&ndash;31 &middot; one per client &middot; can&rsquo;t be combined with another discount",
+     "note": "Treatments December 10&ndash;31 &middot; one per client &middot; Merz Xperience+ rewards still apply &middot; can&rsquo;t be combined with another Serene discount",
      "buttons": [("Book Now", "BOOK"), ("About wrinkle relaxers", "/{o}/botox/")]},
     {"id": "aspire-dec8", "offices": ["hudson", "barboursville"], "from": "2026-12-07", "until": "2026-12-10",
      "eyebrow": "Starts Tuesday, Dec 8 &middot; 9:30 AM ET", "title": "ASPIRE holiday offer: $100 for $75",
