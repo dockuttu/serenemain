@@ -13,7 +13,7 @@ USE_BY = "March 31, 2027"
 # (date, short day label, deal, regular/detail line, link)
 DAYS = [
     ("2026-12-13", "Sun Dec 13", "$250 gift card for $200", "Double the holiday bonus, one day only", GIFT),
-    ("2026-12-14", "Mon Dec 14", "Wrinkle relaxer $9 a unit", "Regularly $11 a unit", "/specials/#twelve-days"),
+    ("2026-12-14", "Mon Dec 14", "Wrinkle relaxer $9 a unit", "Any wrinkle relaxer we carry, one day only", "/specials/#twelve-days"),
     ("2026-12-15", "Tue Dec 15", "Lip filler, full syringe $425", "Regularly $500", GIFT),
     ("2026-12-16", "Wed Dec 16", "HydraFacial $119", "Regularly $149", GIFT),
     ("2026-12-17", "Thu Dec 17", "20% off all Obagi skincare", "In-office purchases", "/specials/#twelve-days"),
